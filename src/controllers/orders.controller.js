@@ -6,7 +6,10 @@ import logger from "../utils/logger.js";
 class OrdersController {
   async findAll(req, res, next) {
     try {
-      const orders = await ordersService.findAll();
+      const { page, limit } = req.query;
+
+      const orders = await ordersService.findAll({}, { page, limit });
+
       res.json({ status: "success", payload: orders });
     } catch (error) {
       next(error);

@@ -1,5 +1,13 @@
 node_modules/
+
 .env
 .env.test
+
 logs/
-/uploads/
+uploads/
+
+coverage/
+*.log
+
+.DS_Store
+Thumbs.db

@@ -1,8 +1,8 @@
 import Order from "../models/order.model.js";
 
 class OrderRepository {
-  async findAll(filter = {}) {
-    return Order.find(filter);
+  async findAll(filter = {}, { skip = 0, limit = 10 } = {}) {
+    return Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
   }
 
   async findById(id) {

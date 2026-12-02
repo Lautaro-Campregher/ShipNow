@@ -45,6 +45,8 @@ API de ShipNow desarrollada con Node.js, Express y MongoDB. El proyecto utiliza 
    npm start
    ```
 
+El comando `npm start` ejecuta la aplicación. El entorno de ejecución dependerá de la variable `NODE_ENV` configurada en el archivo `.env`. Para producción, debe establecerse `NODE_ENV=production` y utilizarse la configuración correspondiente al entorno de despliegue.
+
 La aplicación valida las variables de entorno necesarias al iniciar. Si falta una variable obligatoria o su configuración es inválida, el servidor informa el error correspondiente.
 
 ## Arquitectura del proyecto
@@ -150,8 +152,11 @@ ShipNow/
 │            │
 │            └── orders/
 │
+├── .dockerignore
 ├── .env.example
+├── .env.test
 ├── .gitignore
+├── Dockerfile
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -303,7 +308,6 @@ La API utiliza códigos específicos para identificar los errores y facilitar su
 | `USER_ADMIN_ROLE_ASSIGNMENT_FORBIDDEN` |         400 | No está permitida la asignación del rol administrador.     |
 | `USER_EMAIL_ALREADY_EXISTS`            |         409 | El correo electrónico ya está registrado.                  |
 | `FORBIDDEN`                            |         403 | Operación no autorizada.                                   |
-| `USER_ADMIN_ROLE_ASSIGNMENT_FORBIDDEN` |         400 | No está permitida la asignación del rol administrador.     |
 | `INVALID_FILE_TYPE`                    |         400 | Tipo de archivo no permitido.                              |
 | `FILE_TOO_LARGE`                       |         400 | Archivo que supera el tamaño máximo permitido de 5 MB.     |
 | `FILE_REQUIRED`                        |         400 | Archivo obligatorio no adjuntado.                          |
@@ -588,6 +592,94 @@ El archivo `.gitignore` excluye:
 - `.env`: variables de entorno y configuración local.
 - `.env.test`: configuración local del entorno de pruebas.
 - `logs/`: archivos de registro generados durante la ejecución.
+
+## Docker
+
+ShipNow puede ejecutarse dentro de un contenedor Docker, permitiendo aislar la aplicación y facilitar su despliegue en diferentes entornos.
+
+### Construcción de la imagen
+
+Desde la raíz del proyecto, ejecutar:
+
+```bash
+docker build -t shipnow-api .
+```
+
+Este comando construye la imagen utilizando el `Dockerfile` del proyecto.
+
+### Ejecución del contenedor
+
+```bash
+docker run --name shipnow-container -p 8080:8080 --env-file .env -e MONGODB_URI="mongodb://host.docker.internal:27017/ShipNow" shipnow-api
+```
+
+El comando publica el puerto 8080 del contenedor en el puerto 8080 del equipo local y proporciona las variables de entorno necesarias para ejecutar la aplicación.
+
+La dirección `host.docker.internal` permite que el contenedor acceda a MongoDB ejecutándose en el equipo anfitrión.
+
+### Acceso a la API
+
+Una vez iniciado el contenedor, la API está disponible en:
+
+- **API:** http://localhost:8080
+- **Health Check:** http://localhost:8080/api/health
+- **Swagger:** http://localhost:8080/api/docs
+
+### Gestión del contenedor
+
+Para detener el contenedor:
+
+```bash
+docker stop shipnow-container
+```
+
+Para volver a iniciarlo:
+
+```bash
+docker start shipnow-container
+```
+
+Para consultar los registros de ejecución:
+
+```bash
+docker logs shipnow-container
+```
+
+### Exclusiones de Docker
+
+El archivo `.dockerignore` evita incluir archivos y directorios innecesarios en la imagen, como dependencias locales, variables de entorno, logs y archivos generados.
+
+Esto permite reducir el contexto de construcción y evitar incorporar archivos locales o sensibles dentro de la imagen.
+
+## Preparación para producción
+
+La aplicación cuenta con configuraciones orientadas a facilitar su ejecución en diferentes entornos, incluyendo desarrollo, testing y producción.
+
+### Variables de entorno
+
+La configuración se centraliza en `src/config/index.js`, donde se validan las variables obligatorias antes de iniciar el servidor.
+
+Las variables utilizadas son:
+
+| Variable      | Descripción                            |
+| ------------- | -------------------------------------- |
+| `PORT`        | Puerto de ejecución del servidor.      |
+| `MONGODB_URI` | URI de conexión a MongoDB.             |
+| `NODE_ENV`    | Entorno de ejecución de la aplicación. |
+
+Si alguna variable obligatoria falta o presenta un valor inválido, la aplicación interrumpe el inicio e informa el error correspondiente.
+
+### Diferencias entre entornos
+
+- **Development:** habilita herramientas de desarrollo, documentación Swagger y endpoints de mocking.
+- **Test:** utiliza una configuración y una base de datos independiente para ejecutar las pruebas automatizadas.
+- **Production:** deshabilita los endpoints de mocking y la documentación Swagger, y utiliza una configuración de logging orientada al entorno productivo.
+
+### Seguridad y archivos locales
+
+Las variables de entorno, archivos de configuración locales, logs, dependencias instaladas y archivos generados no deben incorporarse al repositorio ni a la imagen Docker cuando no sean necesarios.
+
+El archivo `.env.example` permite conocer las variables requeridas sin exponer credenciales ni configuraciones sensibles.
 
 ## Scripts disponibles
 

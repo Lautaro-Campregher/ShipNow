@@ -1,8 +1,11 @@
 import Delivery from "../models/delivery.model.js";
 
 class DeliveryRepository {
-  async findAll(filter = {}) {
-    return Delivery.find(filter);
+  async findAll(filter = {}, { skip = 0, limit = 10 } = {}) {
+    return Delivery.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
   }
 
   async findById(id) {

@@ -1,8 +1,12 @@
 import User from "../models/user.model.js";
 
 class UserRepository {
-  async findAll() {
-    return User.find({}, { password: 0 }).sort({ createdAt: -1 }).lean();
+  async findAll({ skip = 0, limit = 10 } = {}) {
+    return User.find({}, { password: 0 })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
   }
 
   async findById(id) {

@@ -7,8 +7,10 @@ const userService = new UserService(userRepository);
 
 class UserController {
   async findAll(req, res, next) {
+    const page = req.query.page;
+    const limit = req.query.limit;
     try {
-      const users = await userService.findAll();
+      const users = await userService.findAll({ page, limit });
       return res.status(200).json({ status: "success", payload: users });
     } catch (error) {
       next(error);

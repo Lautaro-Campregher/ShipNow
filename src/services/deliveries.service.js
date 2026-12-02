@@ -10,8 +10,29 @@ import {
 } from "../utils/constants.js";
 
 class DeliveriesService {
-  async findAll() {
-    return deliveryRepository.findAll();
+  async findAll(filter = {}, { page = 1, limit = 10 } = {}) {
+    page = Number(page);
+    limit = Number(limit);
+
+    if (!Number.isInteger(page) || page < 1) {
+      throw new AppError(
+        "El número de página debe ser un entero mayor a 0",
+        400,
+        "VALIDATION_ERROR",
+      );
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new AppError(
+        "El límite debe ser un entero entre 1 y 100",
+        400,
+        "VALIDATION_ERROR",
+      );
+    }
+
+    const skip = (page - 1) * limit;
+
+    return deliveryRepository.findAll(filter, { skip, limit });
   }
 
   async findById(id) {

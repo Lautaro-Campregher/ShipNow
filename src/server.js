@@ -11,6 +11,6 @@ try {
     logger.info(`Servidor corriendo en puerto ${config.port}`);
   });
 } catch (error) {
-  logger.fatal(`No fue posible conectar con MongoDB:, ${error.message}`);
+  logger.fatal(`No fue posible conectar con MongoDB: ${error.message}`);
   process.exit(1);
 }

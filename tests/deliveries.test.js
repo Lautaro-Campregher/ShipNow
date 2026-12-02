@@ -329,14 +329,25 @@ describe("Pruebas funcionales - Deliveries", function () {
   });
 
   describe("GET /api/deliveries", function () {
-    it("debe devolver la lista de entregas", async function () {
+    it("debe devolver la lista de entregas con paginación por defecto", async function () {
       const response = await request(app).get("/api/deliveries");
 
       expect(response.status).to.equal(200);
       expect(response.body.status).to.equal("success");
       expect(response.body.payload).to.be.an("array");
+      expect(response.body.payload.length).to.be.at.most(10);
     });
-    it("debe devolver las entregas existentes", async function () {
+
+    it("debe devolver la cantidad de entregas solicitada", async function () {
+      const response = await request(app).get("/api/deliveries?page=1&limit=5");
+
+      expect(response.status).to.equal(200);
+      expect(response.body.status).to.equal("success");
+      expect(response.body.payload).to.be.an("array");
+      expect(response.body.payload.length).to.be.at.most(5);
+    });
+
+    it("debe devolver una segunda página sin repetir entregas", async function () {
       const mockUser = mocksService.generateUser();
 
       const customer = await User.create({
@@ -344,34 +355,84 @@ describe("Pruebas funcionales - Deliveries", function () {
         password: "Password123!",
       });
 
-      const order = await request(app)
-        .post("/api/orders")
-        .send({
-          customer: customer._id,
-          items: [
-            {
-              name: "Producto de prueba",
-              quantity: 1,
-              price: 100,
-            },
-          ],
-          deliveryAddress: "Av. Testing 123",
+      for (let i = 0; i < 6; i++) {
+        const order = await request(app)
+          .post("/api/orders")
+          .send({
+            customer: customer._id,
+            items: [
+              {
+                name: `Producto ${i + 1}`,
+                quantity: 1,
+                price: 100,
+              },
+            ],
+            deliveryAddress: `Dirección ${i + 1}`,
+          });
+
+        await request(app).post("/api/deliveries").send({
+          order: order.body.payload._id,
         });
+      }
 
-      await request(app).post("/api/deliveries").send({
-        order: order.body.payload._id,
-      });
-
-      const response = await request(app).get("/api/deliveries");
-
-      expect(response.status).to.equal(200);
-      expect(response.body.status).to.equal("success");
-      expect(response.body.payload).to.be.an("array").with.lengthOf(1);
-      expect(response.body.payload[0].order.toString()).to.equal(
-        order.body.payload._id,
+      const firstPage = await request(app).get(
+        "/api/deliveries?page=1&limit=5",
       );
+
+      const secondPage = await request(app).get(
+        "/api/deliveries?page=2&limit=5",
+      );
+
+      expect(firstPage.status).to.equal(200);
+      expect(secondPage.status).to.equal(200);
+
+      expect(firstPage.body.payload).to.have.lengthOf(5);
+      expect(secondPage.body.payload).to.have.lengthOf(1);
+
+      const firstPageIds = firstPage.body.payload.map(
+        (delivery) => delivery._id,
+      );
+
+      const secondPageIds = secondPage.body.payload.map(
+        (delivery) => delivery._id,
+      );
+
+      expect(secondPageIds).to.not.have.any.members(firstPageIds);
+    });
+
+    it("debe rechazar un número de página inválido", async function () {
+      const response = await request(app).get("/api/deliveries?page=-1");
+
+      expect(response.status).to.equal(400);
+      expect(response.body.status).to.equal("error");
+      expect(response.body.code).to.equal("VALIDATION_ERROR");
+    });
+
+    it("debe rechazar un límite superior al permitido", async function () {
+      const response = await request(app).get("/api/deliveries?limit=200");
+
+      expect(response.status).to.equal(400);
+      expect(response.body.status).to.equal("error");
+      expect(response.body.code).to.equal("VALIDATION_ERROR");
+    });
+
+    it("debe rechazar una página que no sea numérica", async function () {
+      const response = await request(app).get("/api/deliveries?page=abc");
+
+      expect(response.status).to.equal(400);
+      expect(response.body.status).to.equal("error");
+      expect(response.body.code).to.equal("VALIDATION_ERROR");
+    });
+
+    it("debe rechazar un límite que no sea numérico", async function () {
+      const response = await request(app).get("/api/deliveries?limit=abc");
+
+      expect(response.status).to.equal(400);
+      expect(response.body.status).to.equal("error");
+      expect(response.body.code).to.equal("VALIDATION_ERROR");
     });
   });
+
   describe("GET /api/deliveries/:id", function () {
     it("debe devolver 404 si la entrega no existe", async function () {
       const response = await request(app).get(

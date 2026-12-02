@@ -17,7 +17,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+if (config.nodeEnv === "development") {
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 app.use("/api/users", usersRouter);
 app.use("/api/orders", ordersRouter);
 app.use("/api/deliveries", deliveriesRouter);
@@ -31,6 +33,7 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "ok",
     environment: config.nodeEnv,
+    uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
 });
