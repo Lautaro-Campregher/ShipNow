@@ -29,7 +29,17 @@ class UserService {
 
     const skip = (page - 1) * limit;
 
-    return this.repository.findAll({ skip, limit });
+    const { items, total } = await this.repository.findAll({ skip, limit });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
 
   async findById(id) {

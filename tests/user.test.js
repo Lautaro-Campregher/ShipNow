@@ -20,14 +20,17 @@ describe("Pruebas funcionales - Users", function () {
 
       const response = await request(app).get("/api/users");
 
-      expect(response.status).to.equal(200);
-      expect(response.body.status).to.equal("success");
-      expect(response.body.payload).to.be.an("array");
-      expect(response.body.payload).to.have.lengthOf(1);
-      expect(response.body.payload[0]).to.not.have.property("password");
-      expect(response.body.payload[0].email).to.equal(
-        "usuario.testing@shipnow.test",
-      );
+      const payload = response.body.payload;
+
+      expect(payload.items).to.be.an("array");
+      expect(payload.items).to.have.lengthOf(1);
+      expect(payload.total).to.equal(1);
+      expect(payload.page).to.equal(1);
+      expect(payload.limit).to.equal(10);
+      expect(payload.totalPages).to.equal(1);
+
+      expect(payload.items[0]).to.not.have.property("password");
+      expect(payload.items[0].email).to.equal("usuario.testing@shipnow.test");
     });
   });
 

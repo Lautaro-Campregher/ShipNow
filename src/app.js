@@ -10,6 +10,7 @@ import routeNotFound from "./middlewares/routeNotFoundHandler.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
 import loggerRouter from "./routes/logger.js";
+import mongoose from "mongoose";
 
 const app = express();
 
@@ -17,7 +18,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-if (config.nodeEnv === "development") {
+if (config.nodeEnv !== "production") {
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }
 app.use("/api/users", usersRouter);
@@ -35,6 +36,9 @@ app.get("/api/health", (req, res) => {
     environment: config.nodeEnv,
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    database: {
+      readyState: mongoose.connection.readyState,
+    },
   });
 });
 

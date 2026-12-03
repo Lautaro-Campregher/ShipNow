@@ -2,10 +2,16 @@ import Delivery from "../models/delivery.model.js";
 
 class DeliveryRepository {
   async findAll(filter = {}, { skip = 0, limit = 10 } = {}) {
-    return Delivery.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
+    const [items, total] = await Promise.all([
+      Delivery.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+
+      Delivery.countDocuments(filter),
+    ]);
+
+    return {
+      items,
+      total,
+    };
   }
 
   async findById(id) {

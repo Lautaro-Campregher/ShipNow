@@ -334,8 +334,15 @@ describe("Pruebas funcionales - Deliveries", function () {
 
       expect(response.status).to.equal(200);
       expect(response.body.status).to.equal("success");
-      expect(response.body.payload).to.be.an("array");
-      expect(response.body.payload.length).to.be.at.most(10);
+
+      const payload = response.body.payload;
+
+      expect(payload.items).to.be.an("array");
+      expect(payload.items.length).to.be.at.most(10);
+      expect(payload.page).to.equal(1);
+      expect(payload.limit).to.equal(10);
+      expect(payload.total).to.be.a("number");
+      expect(payload.totalPages).to.be.a("number");
     });
 
     it("debe devolver la cantidad de entregas solicitada", async function () {
@@ -343,8 +350,13 @@ describe("Pruebas funcionales - Deliveries", function () {
 
       expect(response.status).to.equal(200);
       expect(response.body.status).to.equal("success");
-      expect(response.body.payload).to.be.an("array");
-      expect(response.body.payload.length).to.be.at.most(5);
+
+      const payload = response.body.payload;
+
+      expect(payload.items).to.be.an("array");
+      expect(payload.items.length).to.be.at.most(5);
+      expect(payload.page).to.equal(1);
+      expect(payload.limit).to.equal(5);
     });
 
     it("debe devolver una segunda página sin repetir entregas", async function () {
@@ -386,14 +398,19 @@ describe("Pruebas funcionales - Deliveries", function () {
       expect(firstPage.status).to.equal(200);
       expect(secondPage.status).to.equal(200);
 
-      expect(firstPage.body.payload).to.have.lengthOf(5);
-      expect(secondPage.body.payload).to.have.lengthOf(1);
+      expect(firstPage.body.payload.items).to.have.lengthOf(5);
+      expect(secondPage.body.payload.items).to.have.lengthOf(1);
 
-      const firstPageIds = firstPage.body.payload.map(
+      expect(firstPage.body.payload.total).to.equal(6);
+      expect(secondPage.body.payload.total).to.equal(6);
+      expect(firstPage.body.payload.totalPages).to.equal(2);
+      expect(secondPage.body.payload.totalPages).to.equal(2);
+
+      const firstPageIds = firstPage.body.payload.items.map(
         (delivery) => delivery._id,
       );
 
-      const secondPageIds = secondPage.body.payload.map(
+      const secondPageIds = secondPage.body.payload.items.map(
         (delivery) => delivery._id,
       );
 

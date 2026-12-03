@@ -2,7 +2,16 @@ import Order from "../models/order.model.js";
 
 class OrderRepository {
   async findAll(filter = {}, { skip = 0, limit = 10 } = {}) {
-    return Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
+    const [items, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+
+      Order.countDocuments(filter),
+    ]);
+
+    return {
+      items,
+      total,
+    };
   }
 
   async findById(id) {

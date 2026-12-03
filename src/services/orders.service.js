@@ -28,7 +28,20 @@ class OrdersService {
 
     const skip = (page - 1) * limit;
 
-    return orderRepository.findAll(filter, { skip, limit });
+    const { items, total } = await orderRepository.findAll(filter, {
+      skip,
+      limit,
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
 
   async findById(id) {

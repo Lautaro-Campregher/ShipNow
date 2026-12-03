@@ -154,7 +154,7 @@ ShipNow/
 │
 ├── .dockerignore
 ├── .env.example
-├── .env.test
+├── .env.test.example
 ├── .gitignore
 ├── Dockerfile
 ├── package.json
@@ -522,9 +522,17 @@ NODE_ENV=test
 
 La base de datos `ShipNow_testing` se utiliza exclusivamente para las pruebas, evitando modificar los datos del entorno de desarrollo.
 
-El archivo `.env.test` está excluido del repositorio mediante `.gitignore`, por lo que cada desarrollador debe configurarlo localmente.
+El archivo `.env.test` contiene configuración local y está excluido del repositorio mediante `.gitignore`. La plantilla `.env.test.example` se incluye en el repositorio para que cada desarrollador pueda preparar su entorno.
 
 ### Ejecución de las pruebas
+
+Antes de ejecutar las pruebas, asegurarse de que MongoDB esté iniciado y que el archivo `.env.test` esté correctamente configurado.
+
+Instalar las dependencias del proyecto:
+
+```bash
+npm ci
+```
 
 Para ejecutar la suite completa:
 
@@ -578,7 +586,7 @@ Cada prueba verifica el código de estado HTTP y la estructura de la respuesta, 
 
 En la última ejecución de la suite completa se obtuvo el siguiente resultado:
 
-**67 pruebas exitosas y 0 pruebas fallidas.**
+**78 pruebas exitosas y 0 pruebas fallidas.**
 
 Las pruebas verifican el comportamiento de los principales módulos de la API, incluyendo usuarios, pedidos, entregas, mocking, logging, documentación Swagger y manejo de rutas inexistentes.
 
@@ -592,6 +600,9 @@ El archivo `.gitignore` excluye:
 - `.env`: variables de entorno y configuración local.
 - `.env.test`: configuración local del entorno de pruebas.
 - `logs/`: archivos de registro generados durante la ejecución.
+- `uploads/`: archivos cargados durante la ejecución de la aplicación.
+
+El archivo `.env.test.example` se mantiene versionado para facilitar la configuración del entorno de testing.
 
 ## Docker
 

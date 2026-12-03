@@ -32,7 +32,20 @@ class DeliveriesService {
 
     const skip = (page - 1) * limit;
 
-    return deliveryRepository.findAll(filter, { skip, limit });
+    const { items, total } = await deliveryRepository.findAll(filter, {
+      skip,
+      limit,
+    });
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
 
   async findById(id) {
